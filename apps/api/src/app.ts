@@ -6,6 +6,7 @@ import swaggerJsdoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import authRoutes from "./routes/auth.js";
+import applicationRoutes from "./routes/applications.js";
 
 const app: Application = express();
 
@@ -98,6 +99,7 @@ app.get("/health", (_req, res) => {
 
 // API routes
 app.use("/api/auth", authLimiter, authRoutes);
+app.use("/api/applications", applicationRoutes);
 
 // Error handling
 app.use(notFoundHandler);
