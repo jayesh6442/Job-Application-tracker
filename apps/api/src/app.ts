@@ -7,6 +7,10 @@ import swaggerUi from "swagger-ui-express";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import authRoutes from "./routes/auth.js";
 import applicationRoutes from "./routes/applications.js";
+import interviewRoutes from "./routes/interviews.js";
+import interviewSingleRoutes from "./routes/interviews-single.js";
+import contactRoutes from "./routes/contacts.js";
+import contactSingleRoutes from "./routes/contacts-single.js";
 
 const app: Application = express();
 
@@ -100,6 +104,10 @@ app.get("/health", (_req, res) => {
 // API routes
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/applications", applicationRoutes);
+app.use("/api/applications/:applicationId/interviews", interviewRoutes);
+app.use("/api/applications/:applicationId/contacts", contactRoutes);
+app.use("/api/interviews", interviewSingleRoutes);
+app.use("/api/contacts", contactSingleRoutes);
 
 // Error handling
 app.use(notFoundHandler);

@@ -71,6 +71,39 @@ export const createApplicationSchema = z.object({
 
 export const updateApplicationSchema = createApplicationSchema.partial();
 
+// Interview validation schemas
+export const createInterviewSchema = z.object({
+  type: z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "FINAL"]),
+  scheduledAt: z.string().datetime(),
+  duration: z.number().int().min(5).max(480).optional(),
+  location: z.string().max(500).optional(),
+  notes: z.string().max(5000).optional(),
+  interviewerName: z.string().max(200).optional(),
+});
+
+export const updateInterviewSchema = z.object({
+  type: z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "FINAL"]).optional(),
+  scheduledAt: z.string().datetime().optional(),
+  duration: z.number().int().min(5).max(480).optional(),
+  location: z.string().max(500).optional(),
+  notes: z.string().max(5000).optional(),
+  interviewerName: z.string().max(200).optional(),
+  status: z
+    .enum(["SCHEDULED", "COMPLETED", "CANCELLED", "RESCHEDULED"])
+    .optional(),
+});
+
+// Contact validation schemas
+export const createContactSchema = z.object({
+  name: z.string().min(1, "Name is required").max(200),
+  email: z.string().email("Invalid email").optional().or(z.literal("")),
+  phone: z.string().max(50).optional(),
+  role: z.string().max(100).optional(),
+  notes: z.string().max(5000).optional(),
+});
+
+export const updateContactSchema = createContactSchema.partial();
+
 // Type exports
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -79,3 +112,7 @@ export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type CreateApplicationInput = z.infer<typeof createApplicationSchema>;
 export type UpdateApplicationInput = z.infer<typeof updateApplicationSchema>;
+export type CreateInterviewInput = z.infer<typeof createInterviewSchema>;
+export type UpdateInterviewInput = z.infer<typeof updateInterviewSchema>;
+export type CreateContactInput = z.infer<typeof createContactSchema>;
+export type UpdateContactInput = z.infer<typeof updateContactSchema>;
