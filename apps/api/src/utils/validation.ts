@@ -74,7 +74,7 @@ export const updateApplicationSchema = createApplicationSchema.partial();
 // Interview validation schemas
 export const createInterviewSchema = z.object({
   type: z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "FINAL"]),
-  scheduledAt: z.string().datetime(),
+  scheduledAt: z.string(),
   duration: z.number().int().min(5).max(480).optional(),
   location: z.string().max(500).optional(),
   notes: z.string().max(5000).optional(),
@@ -104,6 +104,18 @@ export const createContactSchema = z.object({
 
 export const updateContactSchema = createContactSchema.partial();
 
+// Reminder validation schemas
+export const createReminderSchema = z.object({
+  reminderDate: z.string(),
+  message: z.string().min(1, "Message is required").max(1000),
+});
+
+export const updateReminderSchema = z.object({
+  reminderDate: z.string().datetime().optional(),
+  message: z.string().max(1000).optional(),
+  isSent: z.boolean().optional(),
+});
+
 // Type exports
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -116,3 +128,27 @@ export type CreateInterviewInput = z.infer<typeof createInterviewSchema>;
 export type UpdateInterviewInput = z.infer<typeof updateInterviewSchema>;
 export type CreateContactInput = z.infer<typeof createContactSchema>;
 export type UpdateContactInput = z.infer<typeof updateContactSchema>;
+export type CreateReminderInput = z.infer<typeof createReminderSchema>;
+export type UpdateReminderInput = z.infer<typeof updateReminderSchema>;
+
+// Email account validation schemas
+export const updateEmailAccountSchema = z.object({
+  isActive: z.boolean(),
+});
+
+export const processParsedEmailSchema = z.object({
+  action: z.enum(["create", "ignore"]),
+  applicationData: z
+    .object({
+      company: z.string(),
+      position: z.string(),
+      location: z.string().optional(),
+      status: z.string().optional(),
+      notes: z.string().optional(),
+    })
+    .optional(),
+});
+
+// Type exports for email
+export type UpdateEmailAccountInput = z.infer<typeof updateEmailAccountSchema>;
+export type ProcessParsedEmailInput = z.infer<typeof processParsedEmailSchema>;

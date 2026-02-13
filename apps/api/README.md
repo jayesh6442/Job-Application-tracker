@@ -112,6 +112,96 @@ bun run start
 bun run lint
 ```
 
+## Testing
+
+The API includes comprehensive test suites:
+
+### Test Types
+
+- **Unit Tests**: Test individual functions and utilities
+- **Integration Tests**: Test API endpoints with database
+- **E2E Tests**: Test complete user workflows
+
+### Run Tests
+
+```bash
+# Run all tests
+bun run test
+
+# Run unit tests only
+bun run test:unit
+
+# Run integration tests only
+bun run test:integration
+
+# Run E2E tests only
+bun run test:e2e
+
+# Run tests with coverage report
+bun run test:coverage
+
+# Run tests in watch mode
+bun run test:watch
+```
+
+### Test Coverage
+
+- **Target**: 70% minimum coverage
+- **Reports**: Generated in `coverage/` directory
+- **View**: Open `coverage/lcov-report/index.html` in browser
+
+### Test Structure
+
+```
+tests/
+├── unit/           # Unit tests
+│   ├── auth.utils.test.ts
+│   └── validation.test.ts
+├── integration/    # Integration tests
+│   ├── auth.test.ts
+│   └── applications.test.ts
+├── e2e/           # End-to-end tests
+│   └── user-flow.test.ts
+├── utils/         # Test utilities
+│   └── test-helpers.ts
+└── setup.ts       # Test setup
+```
+
+### Writing Tests
+
+**Unit Test Example:**
+
+```typescript
+import { hashPassword, comparePassword } from "../src/utils/auth";
+
+describe("Auth Utils", () => {
+  it("should hash password correctly", async () => {
+    const password = "TestPassword123";
+    const hashed = await hashPassword(password);
+    expect(hashed).not.toBe(password);
+  });
+});
+```
+
+**Integration Test Example:**
+
+```typescript
+import request from "supertest";
+import { testApp } from "../utils/test-helpers";
+
+describe("Applications API", () => {
+  it("should create application", async () => {
+    const response = await request(testApp)
+      .post("/api/applications")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ company: "Google", position: "Engineer" })
+      .expect(201);
+
+    expect(response.body.success).toBe(true);
+  });
+});
+```
+
 ## API Documentation
 
 When the server is running, visit:

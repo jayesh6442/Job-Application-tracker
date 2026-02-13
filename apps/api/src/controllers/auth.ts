@@ -111,7 +111,11 @@ export const authController = {
       // Generate tokens
       const { accessToken, refreshToken } = generateTokens(user.id, user.email);
 
-      // Store refresh token in database
+      // Store refresh token in database (delete existing sessions first to avoid conflicts)
+      await prisma.session.deleteMany({
+        where: { user_id: user.id },
+      });
+
       await prisma.session.create({
         data: {
           user_id: user.id,
@@ -180,7 +184,16 @@ export const authController = {
       const { refreshToken } = req.body;
 
       // Verify refresh token
-      const decoded = verifyRefreshToken(refreshToken);
+      let decoded;
+      try {
+        decoded = verifyRefreshToken(refreshToken);
+      } catch (error) {
+        throw new AppError(
+          401,
+          "INVALID_TOKEN",
+          "Invalid or expired refresh token",
+        );
+      }
 
       if (decoded.type !== "refresh") {
         throw new AppError(401, "INVALID_TOKEN", "Invalid token type");
