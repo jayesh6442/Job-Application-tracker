@@ -286,7 +286,7 @@ export default function ApplicationDetailPage() {
         <h2 className="text-xl font-semibold text-slate-900">
           Application not found
         </h2>
-        <Link href="/dashboard/applications">
+        <Link href="/applications">
           <Button className="mt-4">Back to Applications</Button>
         </Link>
       </div>
@@ -296,7 +296,7 @@ export default function ApplicationDetailPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center gap-4">
-        <Link href="/dashboard/applications">
+        <Link href="/applications">
           <Button variant="ghost" size="icon">
             <ArrowLeft className="w-5 h-5" />
           </Button>

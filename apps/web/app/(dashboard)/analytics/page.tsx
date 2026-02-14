@@ -3,36 +3,50 @@
 import { useEffect, useState } from "react";
 import { BarChart3, TrendingUp, ArrowUpRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { applicationsApi } from "@/lib/api";
+import { analyticsApi } from "@/lib/api";
 
-interface Stats {
-  total: number;
+interface ResponseRateData {
+  totalApplications: number;
+  responseRate: number;
+  interviewRate: number;
+  offerRate: number;
+}
+
+interface FunnelData {
   applied: number;
-  phone_screen: number;
+  phoneScreen: number;
   interview: number;
   technical: number;
   offer: number;
   rejected: number;
-  accepted: number;
-  withdrawn: number;
 }
 
 export default function AnalyticsPage() {
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [responseRate, setResponseRate] = useState<ResponseRateData | null>(
+    null,
+  );
+  const [funnel, setFunnel] = useState<FunnelData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    loadStats();
+    loadAnalytics();
   }, []);
 
-  async function loadStats() {
+  async function loadAnalytics() {
     try {
-      const response = await applicationsApi.getStats();
-      if (response.success) {
-        setStats(response.data);
+      const [rateRes, funnelRes] = await Promise.all([
+        analyticsApi.getResponseRate(),
+        analyticsApi.getFunnel(),
+      ]);
+
+      if (rateRes.success) {
+        setResponseRate(rateRes.data);
+      }
+      if (funnelRes.success) {
+        setFunnel(funnelRes.data);
       }
     } catch (error) {
-      console.error("Failed to load stats:", error);
+      console.error("Failed to load analytics:", error);
     } finally {
       setIsLoading(false);
     }
@@ -46,25 +60,27 @@ export default function AnalyticsPage() {
     );
   }
 
-  const total = stats?.total || 0;
-  const responseRate =
-    total > 0 ? Math.round(((stats?.interview || 0) / total) * 100) : 0;
-  const interviewRate =
-    total > 0 ? Math.round(((stats?.interview || 0) / total) * 100) : 0;
-  const offerRate =
-    total > 0 ? Math.round(((stats?.offer || 0) / total) * 100) : 0;
+  const total = responseRate?.totalApplications || 0;
 
   const stages = [
-    { name: "Applied", count: stats?.applied || 0, color: "bg-sky-600" },
+    { name: "Applied", count: funnel?.applied || 0, color: "bg-sky-600" },
     {
       name: "Phone Screen",
-      count: stats?.phone_screen || 0,
+      count: funnel?.phoneScreen || 0,
       color: "bg-purple-600",
     },
-    { name: "Interview", count: stats?.interview || 0, color: "bg-violet-600" },
-    { name: "Technical", count: stats?.technical || 0, color: "bg-orange-500" },
-    { name: "Offer", count: stats?.offer || 0, color: "bg-emerald-600" },
-    { name: "Rejected", count: stats?.rejected || 0, color: "bg-red-500" },
+    {
+      name: "Interview",
+      count: funnel?.interview || 0,
+      color: "bg-violet-600",
+    },
+    {
+      name: "Technical",
+      count: funnel?.technical || 0,
+      color: "bg-orange-500",
+    },
+    { name: "Offer", count: funnel?.offer || 0, color: "bg-emerald-600" },
+    { name: "Rejected", count: funnel?.rejected || 0, color: "bg-red-500" },
   ];
 
   return (
@@ -101,7 +117,7 @@ export default function AnalyticsPage() {
                   Response Rate
                 </p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">
-                  {responseRate}%
+                  {responseRate?.responseRate || 0}%
                 </p>
               </div>
               <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
@@ -119,7 +135,7 @@ export default function AnalyticsPage() {
                   Interview Rate
                 </p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">
-                  {interviewRate}%
+                  {responseRate?.interviewRate || 0}%
                 </p>
               </div>
               <div className="w-12 h-12 bg-violet-100 rounded-xl flex items-center justify-center">
@@ -135,7 +151,7 @@ export default function AnalyticsPage() {
               <div>
                 <p className="text-sm font-medium text-slate-500">Offer Rate</p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">
-                  {offerRate}%
+                  {responseRate?.offerRate || 0}%
                 </p>
               </div>
               <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">

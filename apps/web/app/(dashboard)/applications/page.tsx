@@ -204,7 +204,7 @@ export default function ApplicationsPage() {
       ) : (
         <div className="grid gap-4">
           {filteredApplications.map((app) => (
-            <Link key={app.id} href={`/dashboard/applications/${app.id}`}>
+            <Link key={app.id} href={`/applications/${app.id}`}>
               <Card className="hover:shadow-md transition-all cursor-pointer group">
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between">

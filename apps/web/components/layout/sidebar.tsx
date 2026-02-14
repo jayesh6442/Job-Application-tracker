@@ -15,7 +15,7 @@ import {
 import { useAuth } from "@/contexts/auth-context";
 
 const navItems = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/applications", label: "Applications", icon: Briefcase },
   { href: "/interviews", label: "Interviews", icon: Calendar },
   { href: "/reminders", label: "Reminders", icon: Bell },
@@ -34,11 +34,11 @@ export function Sidebar() {
   return (
     <aside className="fixed left-0 top-0 z-40 h-screen w-64 bg-white border-r border-slate-200 flex flex-col">
       <div className="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
-        <div className="w-9 h-9 bg-sky-700 rounded-lg flex items-center justify-center">
+        <div className="w-9 h-9 bg-zinc-900 rounded-lg flex items-center justify-center">
           <Briefcase className="w-5 h-5 text-white" />
         </div>
-        <span className="text-xl font-bold text-sky-900 tracking-tight">
-          Colengi
+        <span className="text-xl font-bold text-zinc-900 tracking-tight">
+          JobTracker
         </span>
       </div>
 
@@ -46,7 +46,7 @@ export function Sidebar() {
         {navItems.map((item) => {
           const isActive =
             pathname === item.href ||
-            (item.href !== "/dashboard" && pathname.startsWith(item.href));
+            (item.href !== "/" && pathname.startsWith(item.href));
 
           return (
             <Link
@@ -55,14 +55,14 @@ export function Sidebar() {
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
                 isActive
-                  ? "bg-sky-50 text-sky-700"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                  ? "bg-zinc-900 text-white"
+                  : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
               )}
             >
               <item.icon
                 className={cn(
                   "w-5 h-5",
-                  isActive ? "text-sky-700" : "text-slate-400",
+                  isActive ? "text-white" : "text-zinc-400",
                 )}
               />
               {item.label}
@@ -73,10 +73,10 @@ export function Sidebar() {
 
       <div className="p-3 border-t border-slate-100 space-y-1">
         <Link
-          href="/dashboard/settings"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all duration-200"
+          href="/settings"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-all duration-200"
         >
-          <Settings className="w-5 h-5 text-slate-400" />
+          <Settings className="w-5 h-5 text-zinc-400" />
           Settings
         </Link>
 
@@ -91,16 +91,16 @@ export function Sidebar() {
 
       <div className="px-4 py-3 border-t border-slate-100">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-sky-100 rounded-full flex items-center justify-center">
-            <span className="text-sm font-semibold text-sky-700">
+          <div className="w-9 h-9 bg-zinc-100 rounded-full flex items-center justify-center">
+            <span className="text-sm font-semibold text-zinc-700">
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-slate-900 truncate">
+            <p className="text-sm font-semibold text-zinc-900 truncate">
               {user?.name || "User"}
             </p>
-            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+            <p className="text-xs text-zinc-500 truncate">{user?.email}</p>
           </div>
         </div>
       </div>
