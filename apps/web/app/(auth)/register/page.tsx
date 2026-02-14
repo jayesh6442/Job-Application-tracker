@@ -43,7 +43,7 @@ export default function RegisterPage() {
 
     try {
       await register(email, password, name);
-      router.push("/dashboard");
+      router.push("/applications");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {

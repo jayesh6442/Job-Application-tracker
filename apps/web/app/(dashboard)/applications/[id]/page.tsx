@@ -207,9 +207,12 @@ export default function ApplicationDetailPage() {
   async function handleAddInterview(e: React.FormEvent) {
     e.preventDefault();
     try {
+      // Convert local datetime to UTC ISO string
+      const utcDateTime = new Date(interviewData.scheduledAt).toISOString();
+
       await interviewsApi.create(params.id as string, {
         type: interviewData.type,
-        scheduledAt: interviewData.scheduledAt,
+        scheduledAt: utcDateTime,
         duration: interviewData.duration,
         location: interviewData.location || undefined,
         notes: interviewData.notes || undefined,

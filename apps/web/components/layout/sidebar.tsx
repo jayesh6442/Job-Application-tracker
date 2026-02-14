@@ -9,7 +9,6 @@ import {
   Calendar,
   Bell,
   BarChart3,
-  Settings,
   LogOut,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
@@ -72,14 +71,6 @@ export function Sidebar() {
       </nav>
 
       <div className="p-3 border-t border-slate-100 space-y-1">
-        <Link
-          href="/settings"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-all duration-200"
-        >
-          <Settings className="w-5 h-5 text-zinc-400" />
-          Settings
-        </Link>
-
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-all duration-200"

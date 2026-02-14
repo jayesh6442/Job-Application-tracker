@@ -9,7 +9,7 @@ import {
   Trash2,
   Clock,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -78,16 +78,32 @@ export default function RemindersPage() {
     }
   }
 
+  // Convert local datetime to UTC ISO string
+  function toUTCISOString(localDateTime: string): string {
+    // localDateTime is in format "2024-01-15T14:30" (local time)
+    const localDate = new Date(localDateTime);
+    return localDate.toISOString();
+  }
+
   async function handleCreateReminder(e: React.FormEvent) {
     e.preventDefault();
     if (!newReminder.applicationId) {
       alert("Please select an application");
       return;
     }
+
+    if (!newReminder.reminderDate) {
+      alert("Please select a date and time");
+      return;
+    }
+
     try {
+      // Convert to UTC ISO string for the API
+      const utcDateTime = toUTCISOString(newReminder.reminderDate);
+
       await remindersApi.create(newReminder.applicationId, {
         message: newReminder.message,
-        reminderDate: newReminder.reminderDate,
+        reminderDate: utcDateTime,
       });
 
       setIsModalOpen(false);
@@ -97,8 +113,12 @@ export default function RemindersPage() {
         applicationId: "",
       });
       loadData();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to create reminder:", error);
+      alert(
+        error.message ||
+          "Failed to create reminder. Please check the date is in the future.",
+      );
     }
   }
 
@@ -139,8 +159,8 @@ export default function RemindersPage() {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Reminders</h1>
-          <p className="text-slate-500 mt-1">Never miss a follow-up</p>
+          <h1 className="text-3xl font-bold text-zinc-900">Reminders</h1>
+          <p className="text-zinc-500 mt-1">Never miss a follow-up</p>
         </div>
         <Button onClick={() => setIsModalOpen(true)} className="gap-2">
           <Plus className="w-4 h-4" />
@@ -150,16 +170,16 @@ export default function RemindersPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center h-64">
-          <div className="w-8 h-8 border-3 border-sky-200 border-t-sky-700 rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-zinc-200 border-t-zinc-900 rounded-full animate-spin" />
         </div>
       ) : reminders.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16">
-            <Bell className="w-16 h-16 text-slate-300 mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">
+            <Bell className="w-16 h-16 text-zinc-300 mb-4" />
+            <h3 className="text-lg font-semibold text-zinc-900 mb-2">
               No reminders yet
             </h3>
-            <p className="text-slate-500 mb-4">
+            <p className="text-zinc-500 mb-4">
               Set reminders to stay on top of your job search.
             </p>
             <Button onClick={() => setIsModalOpen(true)}>
@@ -172,9 +192,9 @@ export default function RemindersPage() {
         <div className="grid gap-6">
           {upcomingReminders.length > 0 && (
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-zinc-900 mb-4 flex items-center gap-2">
                 <Clock className="w-5 h-5" />
-                Upcoming
+                Upcoming ({upcomingReminders.length})
               </h2>
               <div className="grid gap-3">
                 {upcomingReminders.map((reminder) => (
@@ -195,10 +215,10 @@ export default function RemindersPage() {
                             <Clock className="w-5 h-5" />
                           </div>
                           <div>
-                            <p className="font-medium text-slate-900">
+                            <p className="font-medium text-zinc-900">
                               {reminder.message}
                             </p>
-                            <div className="flex items-center gap-3 mt-2 text-sm text-slate-500">
+                            <div className="flex items-center gap-3 mt-2 text-sm text-zinc-500">
                               <span className="flex items-center gap-1">
                                 <Calendar className="w-4 h-4" />
                                 {formatDate(reminder.reminder_date)}
@@ -217,7 +237,7 @@ export default function RemindersPage() {
                         </div>
                         <button
                           onClick={() => handleDeleteReminder(reminder.id)}
-                          className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -231,9 +251,9 @@ export default function RemindersPage() {
 
           {pastReminders.length > 0 && (
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-zinc-900 mb-4 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5" />
-                Past
+                Past ({pastReminders.length})
               </h2>
               <div className="grid gap-3">
                 {pastReminders.map((reminder) => (
@@ -241,14 +261,14 @@ export default function RemindersPage() {
                     <CardContent className="p-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-3">
-                          <div className="w-5 h-5 mt-0.5 text-slate-400">
+                          <div className="w-5 h-5 mt-0.5 text-zinc-400">
                             <CheckCircle2 className="w-5 h-5" />
                           </div>
                           <div>
-                            <p className="font-medium text-slate-900 line-through">
+                            <p className="font-medium text-zinc-900 line-through">
                               {reminder.message}
                             </p>
-                            <div className="flex items-center gap-3 mt-2 text-sm text-slate-500">
+                            <div className="flex items-center gap-3 mt-2 text-sm text-zinc-500">
                               <span className="flex items-center gap-1">
                                 <Calendar className="w-4 h-4" />
                                 {formatDate(reminder.reminder_date)}
@@ -258,7 +278,7 @@ export default function RemindersPage() {
                         </div>
                         <button
                           onClick={() => handleDeleteReminder(reminder.id)}
-                          className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -280,7 +300,7 @@ export default function RemindersPage() {
           <form onSubmit={handleCreateReminder} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="message">Message *</Label>
-              <Input
+              <Textarea
                 id="message"
                 value={newReminder.message}
                 onChange={(e) =>
@@ -288,46 +308,48 @@ export default function RemindersPage() {
                 }
                 required
                 placeholder="e.g., Follow up on application"
+                rows={3}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="reminderDate">Date & Time *</Label>
-                <Input
-                  id="reminderDate"
-                  type="datetime-local"
-                  value={newReminder.reminderDate}
-                  onChange={(e) =>
-                    setNewReminder({
-                      ...newReminder,
-                      reminderDate: e.target.value,
-                    })
-                  }
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="application">Application *</Label>
-                <select
-                  id="application"
-                  value={newReminder.applicationId}
-                  onChange={(e) =>
-                    setNewReminder({
-                      ...newReminder,
-                      applicationId: e.target.value,
-                    })
-                  }
-                  required
-                  className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">Select...</option>
-                  {applications.map((app) => (
-                    <option key={app.id} value={app.id}>
-                      {app.company} - {app.position}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="reminderDate">Date & Time *</Label>
+              <Input
+                id="reminderDate"
+                type="datetime-local"
+                value={newReminder.reminderDate}
+                onChange={(e) =>
+                  setNewReminder({
+                    ...newReminder,
+                    reminderDate: e.target.value,
+                  })
+                }
+                required
+              />
+              <p className="text-xs text-zinc-500">
+                Select a date and time in the future
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="application">Application *</Label>
+              <select
+                id="application"
+                value={newReminder.applicationId}
+                onChange={(e) =>
+                  setNewReminder({
+                    ...newReminder,
+                    applicationId: e.target.value,
+                  })
+                }
+                required
+                className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
+              >
+                <option value="">Select an application...</option>
+                {applications.map((app) => (
+                  <option key={app.id} value={app.id}>
+                    {app.company} - {app.position}
+                  </option>
+                ))}
+              </select>
             </div>
             <DialogFooter>
               <Button

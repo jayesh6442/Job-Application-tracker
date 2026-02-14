@@ -3,6 +3,7 @@ import {
   ParsingStatus,
   ActivityType,
   ApplicationStatus,
+  Prisma,
 } from "@repo/database";
 
 interface ParsedEmailData {
@@ -11,7 +12,38 @@ interface ParsedEmailData {
   location?: string;
   status?: ApplicationStatus;
   confidence: number;
-  [key: string]: any;
+  // [key: string]: any;
+}
+
+interface ParsedEmailSummary {
+  id: string;
+  parsing_status: ParsingStatus;
+  parsed_data: unknown;
+}
+
+interface ApplicationSummary {
+  id: string;
+}
+
+type ProcessIncomingEmailResult =
+  | {
+      parsedEmail: ParsedEmailSummary;
+      autoCreated: false;
+    }
+  | {
+      parsedEmail: ParsedEmailSummary;
+      application: ApplicationSummary;
+      autoCreated: true;
+    };
+
+interface EmailParser {
+  parseEmail(subject: string, body: string): ParsedEmailData;
+  processIncomingEmail(
+    forwardingAddress: string,
+    subject: string,
+    body: string,
+    rawEmail: string,
+  ): Promise<ProcessIncomingEmailResult | null>;
 }
 
 // Email patterns for common job application emails
@@ -52,7 +84,7 @@ const patterns = {
   },
 };
 
-export const emailParser = {
+export const emailParser: EmailParser = {
   parseEmail(subject: string, body: string): ParsedEmailData {
     const fullText = `${subject} ${body}`;
     let confidence = 0;
@@ -122,7 +154,7 @@ export const emailParser = {
     subject: string,
     body: string,
     rawEmail: string,
-  ) {
+  ): Promise<ProcessIncomingEmailResult | null> {
     // Find email account by forwarding address
     const emailAccount = await prisma.emailAccount.findFirst({
       where: {
@@ -150,11 +182,13 @@ export const emailParser = {
     }
 
     // Store parsed email
+    const parsedDataJson = parsedData as unknown as Prisma.InputJsonValue;
+
     const parsedEmail = await prisma.parsedEmail.create({
       data: {
         email_account_id: emailAccount.id,
         raw_email: rawEmail,
-        parsed_data: parsedData,
+        parsed_data: parsedDataJson,
         parsing_status: parsingStatus,
         parsing_error:
           parsedData.confidence < 50 ? "Low confidence parsing" : null,

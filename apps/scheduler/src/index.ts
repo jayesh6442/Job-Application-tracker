@@ -5,10 +5,22 @@ import { processPendingEmails } from "./jobs/daily-email-parsing.js";
 import { sendWeeklyDigest } from "./jobs/weekly-digest.js";
 import { archiveOldApplications } from "./jobs/monthly-archive.js";
 
+const normalizeCron = (value: string | undefined, fallback: string): string =>
+  (value || fallback).trim().replace(/^["']|["']$/g, "");
+
 // Cron schedules (can be overridden by env vars)
-const DAILY_SCHEDULE = process.env.DAILY_JOB_SCHEDULE || "0 9 * * *"; // 9:00 AM daily
-const WEEKLY_SCHEDULE = process.env.WEEKLY_JOB_SCHEDULE || "0 9 * * 1"; // 9:00 AM Monday
-const MONTHLY_SCHEDULE = process.env.MONTHLY_JOB_SCHEDULE || "0 9 1 * *"; // 9:00 AM 1st of month
+const DAILY_SCHEDULE = normalizeCron(
+  process.env.DAILY_JOB_SCHEDULE,
+  "0 9 * * *",
+); // 9:00 AM daily
+const WEEKLY_SCHEDULE = normalizeCron(
+  process.env.WEEKLY_JOB_SCHEDULE,
+  "0 9 * * 1",
+); // 9:00 AM Monday
+const MONTHLY_SCHEDULE = normalizeCron(
+  process.env.MONTHLY_JOB_SCHEDULE,
+  "0 9 1 * *",
+); // 9:00 AM 1st of month
 
 console.log("🚀 Starting Scheduler Service...");
 console.log("");

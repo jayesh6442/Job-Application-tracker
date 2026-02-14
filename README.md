@@ -25,6 +25,24 @@ This turborepo has some additional tools already setup for you:
 - [Prisma ORM](https://prisma.io/) for accessing the database
 - [Docker Compose](https://docs.docker.com/compose/) for a local MySQL database
 
+## Production Docker
+
+This repo now includes:
+
+- `apps/api/Dockerfile`
+- `apps/web/Dockerfile`
+- `apps/worker/Dockerfile`
+- `apps/scheduler/Dockerfile`
+- `docker-compose.prod.yml`
+- `.env.sample` (single env template for all services)
+
+Run production stack locally:
+
+```bash
+cp .env.sample .env
+docker compose -f docker-compose.prod.yml up --build -d
+```
+
 ## Getting started
 
 Follow these steps to set up and run your Turborepo project with Prisma ORM:
